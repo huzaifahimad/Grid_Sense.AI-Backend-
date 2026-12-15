@@ -106,7 +106,7 @@ keep the deployed footprint lean.
 Example:
 
 ```bash
-curl https://<your-app>.fastapicloud.dev/risk/IT_SOUTH
+curl https://<your-app>.fastapicloud.dev/risk/ES
 ```
 
 ```json
