@@ -1,7 +1,13 @@
 # GridSense AI — Backend
 
-**AI-driven smart grid load forecasting and overload risk prediction API.**
+Forecasts electricity load and overload risk for three European zones
+(ES, GR, IT_SOUTH). FastAPI + LightGBM on ENTSO-E and NASA POWER data.
 
+**Live:** [Dashboard](https://grid-senseai.vercel.app) · API: <your real URL>
+
+**Headline:** 2.10% MAPE vs 9.20% seasonal-naive. Closed-loop validation
+passes 9 of 13 gates, with 4 WARN, reported openly below. European data only;
+no Pakistani grid data has been used.
 FastAPI · LightGBM · ENTSO-E · NASA POWER · Deploys to FastAPI Cloud
 
 [![Python](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
