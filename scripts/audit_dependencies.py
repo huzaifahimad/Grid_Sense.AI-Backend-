@@ -77,6 +77,20 @@ def osv_advisories(name: str, version: str) -> list[dict]:
         return json.loads(resp.read()).get("vulns") or []
 
 
+# Advisories reviewed and accepted because no fixed release exists. Remove an entry
+# as soon as one ships. Anything not listed here still fails the build.
+ACCEPTED = {
+    # lightgbm <= 4.7.0: a crafted *text model file* can write out of bounds during
+    # SHAP prediction. This project loads only the model files committed in this repo
+    # and accepts no model uploads. Reviewed 2026-12-23.
+    "CVE-2026-92786",
+}
+
+
+def is_accepted(vuln: dict) -> bool:
+    return bool(ACCEPTED & {vuln.get("id"), *(vuln.get("aliases") or [])})
+
+
 def summarize(vuln: dict) -> str:
     cves = [a for a in (vuln.get("aliases") or []) if a.startswith("CVE-")]
     label = cves[0] if cves else vuln.get("id", "?")
@@ -144,6 +158,11 @@ def main() -> int:
                 print(f"\nCANNOT AUDIT {name}=={version}: {exc}")
                 print("OSV was unreachable, so no advisory claim below is verified.")
                 return 0 if args.unreachable_is_warning else 2
+            accepted = [v for v in vulns if is_accepted(v)]
+            if accepted:
+                print(f"  ACCEPTED {name}=={version}: "
+                      f"{', '.join(sorted({summarize(v) for v in accepted}))} (see ACCEPTED)")
+                vulns = [v for v in vulns if not is_accepted(v)]
             if vulns:
                 findings += 1
                 # GHSA and PYSEC routinely publish separate entries for one CVE, so the
