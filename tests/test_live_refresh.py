@@ -300,6 +300,10 @@ def test_run_refresh_publishes_a_newer_frame(clean_state, committed, monkeypatch
     import ingestion.entsoe_client as ec
 
     stale = _stale_frame(committed, age_hours=6)
+    # Freeze the clock just after the frame ends. With the real clock the committed
+    # data ages past max_tail_hours, the start gets clamped and this test fails.
+    fixed_now = (stale["timestamp"].max() + pd.Timedelta(hours=13)).to_pydatetime()
+    monkeypatch.setattr(clean_state, "_now", lambda: fixed_now)
     seen = {}
 
     def fake_pull_load(zone_code, country_code, start, end, **kwargs):
